@@ -14,11 +14,16 @@ def config_actif():
 
 
 class FakeState:
+    mode = "actif"
+
     def __init__(self):
         self.events = []
 
     def add_event(self, message):
         self.events.append(message)
+
+    def is_killed(self):
+        return False
 
 
 def test_clean_order_accepted():

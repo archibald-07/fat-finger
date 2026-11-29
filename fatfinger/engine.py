@@ -24,7 +24,7 @@ class Guard:
 
     def check(self, order: Order) -> Decision:
         # Le mode bloqué et toute panne interne => blocage, jamais un envoi.
-        if self.config.mode == "bloque":
+        if self.config.mode == "bloque" or self.state.mode == "bloque" or self.state.is_killed():
             return Decision("block", "kill_switch", "mode bloqué")
 
         try:
@@ -44,11 +44,21 @@ class Guard:
         return Decision("accept")
 
     def restore(self) -> Decision:
-        if self.config.mode == "bloque":
+        if self.state.is_killed() or self.state.mode == "bloque":
             return Decision("block", "kill_switch", "vérification requise au redémarrage")
+        pending = self.state.inflight()
+        if pending:
+            return Decision("block", "inflight", f"ordre(s) à rapprocher: {', '.join(pending)}")
+        return Decision("accept")
+
+    def confirm_sent(self, order_id: str) -> Decision:
+        self.state.mark_sent(order_id)
+        self.state.add_event(f"sent:{order_id}")
         return Decision("accept")
 
     def kill_switch(self) -> Decision:
         self.config.mode = "bloque"
+        self.state.kill_switch(True)
+        self.state.set_mode("bloque")
         self.state.add_event("kill_switch:on")
         return Decision("block", "kill_switch", "arrêt d'urgence activé")

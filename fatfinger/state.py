@@ -123,3 +123,18 @@ class SQLiteState:
             "SELECT value FROM settings WHERE key = 'kill_switch'"
         ).fetchone()
         return row is not None and row[0] == "1"
+
+    @property
+    def mode(self):
+        row = self.conn.execute(
+            "SELECT value FROM settings WHERE key = 'mode'"
+        ).fetchone()
+        # Defaut fail-closed : une base jamais vérifiée reste bloquée.
+        return row[0] if row else "bloque"
+
+    def set_mode(self, mode):
+        with self.conn:
+            self.conn.execute(
+                "INSERT OR REPLACE INTO settings (key, value) VALUES ('mode', ?)",
+                (mode,),
+            )

@@ -30,6 +30,8 @@ def config_loss(mode):
 
 
 class FakeState:
+    mode = "actif"
+
     def __init__(self, orders=(), loss_pct=0.0):
         self.events = []
         self.orders = list(orders)
@@ -37,6 +39,9 @@ class FakeState:
 
     def add_event(self, message):
         self.events.append(message)
+
+    def is_killed(self):
+        return False
 
     def recent_orders(self, window_s):
         return self.orders
