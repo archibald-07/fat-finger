@@ -2,6 +2,7 @@
 
 from .config import Config
 from .models import Decision, Order, RuleContext
+from .rules.rate import check_rate
 from .rules.size import check_size
 
 
@@ -12,6 +13,8 @@ class Guard:
         self.rules = []
         if config.rules.get("max_order_size", {}).get("active", False):
             self.rules.append(check_size)
+        if config.rules.get("rate_limit", {}).get("active", False):
+            self.rules.append(check_rate)
 
     def check(self, order: Order) -> Decision:
         # Le mode bloqué et toute panne interne => blocage, jamais un envoi.

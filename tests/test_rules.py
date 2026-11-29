@@ -1,22 +1,31 @@
 from fatfinger.config import Config
 from fatfinger.engine import Guard
 from fatfinger.models import Order, RuleContext
+from fatfinger.rules.rate import check_rate
 from fatfinger.rules.size import check_size
 
 
-def config_for(mode):
+def config_for(mode, rules=None):
     return Config(
         mode=mode,
         profile="swing",
         exchange="binance",
         testnet=True,
-        rules={"max_order_size": {"active": True, "max_btc": 0.05}},
+        rules=rules if rules is not None else {"max_order_size": {"active": True, "max_btc": 0.05}},
     )
 
 
+def config_rate(mode):
+    return config_for(mode, {"rate_limit": {"active": True, "max_orders": 10, "window_s": 60}})
+
+
 class FakeState:
-    def __init__(self):
+    def __init__(self, orders=()):
         self.events = []
+        self.orders = list(orders)
+
+    def recent_orders(self, window_s):
+        return self.orders
 
 
 def order(qty, key):
@@ -47,3 +56,30 @@ def test_observation_never_blocks():
     decision = Guard(config_for("observation"), state).check(order(99, "k4"))
     assert decision.status == "accept"
     assert state.events == ["would_block:max_order_size"]
+
+
+def test_rate_blocks_11th_order_in_60s():
+    state = FakeState([order(0.01, f"old{i}") for i in range(10)])
+    hit = check_rate(order(0.01, "k5"), RuleContext(config=config_rate("actif"), state=state))
+    assert hit is not None
+    assert hit.rule == "rate_limit"
+    assert hit.observed == 10
+    decision = Guard(config_rate("actif"), state).check(order(0.01, "k5"))
+    assert decision.status == "block"
+    assert decision.rule == "rate_limit"
+
+
+def test_rate_allows_10_orders():
+    state = FakeState([order(0.01, f"old{i}") for i in range(9)])
+    assert check_rate(order(0.01, "k6"), RuleContext(config=config_rate("actif"), state=state)) is None
+    assert Guard(config_rate("actif"), state).check(order(0.01, "k6")).status == "accept"
+
+
+def test_rate_rule_failure_blocks():
+    class BrokenState(FakeState):
+        def recent_orders(self, window_s):
+            raise RuntimeError("panne de lecture")
+
+    decision = Guard(config_rate("actif"), BrokenState()).check(order(0.01, "k7"))
+    assert decision.status == "block"
+    assert decision.rule == "internal_error"
