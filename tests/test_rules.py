@@ -35,6 +35,9 @@ class FakeState:
         self.orders = list(orders)
         self.loss_pct = loss_pct
 
+    def add_event(self, message):
+        self.events.append(message)
+
     def recent_orders(self, window_s):
         return self.orders
 

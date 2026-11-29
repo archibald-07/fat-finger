@@ -17,6 +17,9 @@ class FakeState:
     def __init__(self):
         self.events = []
 
+    def add_event(self, message):
+        self.events.append(message)
+
 
 def test_clean_order_accepted():
     order = Order("1", "BTC/USDT", "buy", 0.01, 50000, "k1")

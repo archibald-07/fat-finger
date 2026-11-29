@@ -35,7 +35,7 @@ class Guard:
                 if hit is None:
                     continue
                 if self.config.mode == "observation":
-                    self.state.events.append(f"would_block:{hit.rule}")
+                    self.state.add_event(f"would_block:{hit.rule}")
                     continue
                 return Decision("block", hit.rule, hit.message)
         except Exception as exc:  # fail-closed : une règle qui panne bloque l'ordre
@@ -50,5 +50,5 @@ class Guard:
 
     def kill_switch(self) -> Decision:
         self.config.mode = "bloque"
-        self.state.events.append("kill_switch:on")
+        self.state.add_event("kill_switch:on")
         return Decision("block", "kill_switch", "arrêt d'urgence activé")
