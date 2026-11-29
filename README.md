@@ -1,8 +1,16 @@
 # Fat Finger V1
 
+[![Tests](https://github.com/archibald-07/fat-finger/actions/workflows/tests.yml/badge.svg)](https://github.com/archibald-07/fat-finger/actions/workflows/tests.yml)
+
 Garde-fou local pour ordres de trading. **La V1 réduit le risque, ne garantit rien.** Elle est réservée au **testnet** : aucun compte réel, aucun argent réel.
 
 ## Installation
+
+```bash
+pip install git+https://github.com/archibald-07/fat-finger.git@v1.0.0
+```
+
+Pour contribuer :
 
 ```bash
 python3 -m venv .venv
