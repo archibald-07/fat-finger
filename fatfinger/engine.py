@@ -2,6 +2,7 @@
 
 from .config import Config
 from .models import Decision, Order, RuleContext
+from .rules.loss import check_loss
 from .rules.loop import check_loop
 from .rules.rate import check_rate
 from .rules.size import check_size
@@ -18,6 +19,8 @@ class Guard:
             self.rules.append(check_rate)
         if config.rules.get("loop", {}).get("active", False):
             self.rules.append(check_loop)
+        if config.rules.get("daily_loss", {}).get("active", False):
+            self.rules.append(check_loss)
 
     def check(self, order: Order) -> Decision:
         # Le mode bloqué et toute panne interne => blocage, jamais un envoi.
