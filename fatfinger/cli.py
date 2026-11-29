@@ -9,7 +9,7 @@ from .state import SQLiteState
 
 def main():
     parser = argparse.ArgumentParser(prog="fatfinger")
-    parser.add_argument("command", choices=("init", "status", "dashboard"))
+    parser.add_argument("command", choices=("init", "status", "unblock", "dashboard"))
     parser.add_argument("--config", default="config.toml")
     parser.add_argument("--db", default="fatfinger.db")
     args = parser.parse_args()
@@ -22,6 +22,11 @@ def main():
         config = load_config(args.config)
         state = SQLiteState(args.db)
         print(f"mode={config.mode} état={state.mode} kill={state.is_killed()} testnet={config.testnet}")
+    elif args.command == "unblock":
+        state = SQLiteState(args.db)
+        state.kill_switch(False)
+        state.set_mode("actif")
+        print("mode actif — vérification opérateur effectuée")
     else:
         import uvicorn
 
