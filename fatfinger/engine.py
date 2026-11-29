@@ -2,12 +2,16 @@
 
 from .config import Config
 from .models import Decision, Order, RuleContext
+from .rules.size import check_size
 
 
 class Guard:
     def __init__(self, config: Config, state):
         self.config = config
         self.state = state
+        self.rules = []
+        if config.rules.get("max_order_size", {}).get("active", False):
+            self.rules.append(check_size)
 
     def check(self, order: Order) -> Decision:
         # Le mode bloqué et toute panne interne => blocage, jamais un envoi.
@@ -16,9 +20,8 @@ class Guard:
 
         try:
             ctx = RuleContext(config=self.config, state=self.state)
-            # Les règles sont câblées aux tâches 3 à 6. Tant qu'il n'y en a
-            # aucune, un ordre propre est accepté ; toute erreur est bloquée.
-            for rule in getattr(self, "rules", ()):
+            # Les règles 2 à 6 seront ajoutées ici. Toute erreur est bloquée.
+            for rule in self.rules:
                 hit = rule(order, ctx)
                 if hit is None:
                     continue
