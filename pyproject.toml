@@ -5,7 +5,8 @@ description = "Garde-fou local pour ordres de trading — V1"
 requires-python = ">=3.11"
 
 [project.optional-dependencies]
-test = ["pytest>=9"]
+test = ["pytest>=9", "fastapi>=0.165", "httpx>=0.29"]
+dashboard = ["fastapi>=0.165", "uvicorn>=0.55"]
 
 [tool.pytest.ini_options]
 pythonpath = ["."]

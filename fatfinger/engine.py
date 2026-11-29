@@ -12,14 +12,17 @@ class Guard:
     def __init__(self, config: Config, state):
         self.config = config
         self.state = state
+        self.refresh_rules()
+
+    def refresh_rules(self):
         self.rules = []
-        if config.rules.get("max_order_size", {}).get("active", False):
+        if self.config.rules.get("max_order_size", {}).get("active", False):
             self.rules.append(check_size)
-        if config.rules.get("rate_limit", {}).get("active", False):
+        if self.config.rules.get("rate_limit", {}).get("active", False):
             self.rules.append(check_rate)
-        if config.rules.get("loop", {}).get("active", False):
+        if self.config.rules.get("loop", {}).get("active", False):
             self.rules.append(check_loop)
-        if config.rules.get("daily_loss", {}).get("active", False):
+        if self.config.rules.get("daily_loss", {}).get("active", False):
             self.rules.append(check_loss)
 
     def check(self, order: Order) -> Decision:
