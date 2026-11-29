@@ -1,6 +1,7 @@
 from fatfinger.config import Config
 from fatfinger.engine import Guard
 from fatfinger.models import Order, RuleContext
+from fatfinger.rules.loop import check_loop
 from fatfinger.rules.rate import check_rate
 from fatfinger.rules.size import check_size
 
@@ -17,6 +18,10 @@ def config_for(mode, rules=None):
 
 def config_rate(mode):
     return config_for(mode, {"rate_limit": {"active": True, "max_orders": 10, "window_s": 60}})
+
+
+def config_loop(mode):
+    return config_for(mode, {"loop": {"active": True, "repeat_threshold": 3, "window_s": 300}})
 
 
 class FakeState:
@@ -81,5 +86,32 @@ def test_rate_rule_failure_blocks():
             raise RuntimeError("panne de lecture")
 
     decision = Guard(config_rate("actif"), BrokenState()).check(order(0.01, "k7"))
+    assert decision.status == "block"
+    assert decision.rule == "internal_error"
+
+
+def test_loop_blocks_on_3rd_identical_order():
+    state = FakeState([order(0.01, "repeat"), order(0.01, "repeat")])
+    hit = check_loop(order(0.01, "repeat"), RuleContext(config=config_loop("actif"), state=state))
+    assert hit is not None
+    assert hit.rule == "loop"
+    assert hit.observed == 2
+    decision = Guard(config_loop("actif"), state).check(order(0.01, "repeat"))
+    assert decision.status == "block"
+    assert decision.rule == "loop"
+
+
+def test_loop_allows_distinct_orders():
+    state = FakeState([order(0.01, "a"), order(0.01, "b")])
+    assert check_loop(order(0.01, "c"), RuleContext(config=config_loop("actif"), state=state)) is None
+    assert Guard(config_loop("actif"), state).check(order(0.01, "c")).status == "accept"
+
+
+def test_loop_rule_failure_blocks():
+    class BrokenState(FakeState):
+        def recent_orders(self, window_s):
+            raise RuntimeError("panne de lecture")
+
+    decision = Guard(config_loop("actif"), BrokenState()).check(order(0.01, "repeat"))
     assert decision.status == "block"
     assert decision.rule == "internal_error"
