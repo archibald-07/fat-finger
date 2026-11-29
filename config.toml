@@ -1,0 +1,23 @@
+[global]
+mode = "observation"        # observation | actif | bloque
+exchange = "binance"         # à confirmer avant le testnet
+testnet = true
+profile = "swing"            # swing | dca | grid | scalping_lent
+
+[rules.max_order_size]
+active = true
+max_btc = 0.05
+
+[rules.rate_limit]
+active = true
+max_orders = 10
+window_s = 60
+
+[rules.loop]
+active = true
+repeat_threshold = 3
+window_s = 300
+
+[rules.daily_loss]
+active = true
+max_loss_pct = 2.0
