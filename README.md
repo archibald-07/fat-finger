@@ -4,6 +4,8 @@
 
 Garde-fou local pour ordres de trading. **La V1 réduit le risque, ne garantit rien.** Elle est réservée au **testnet** : aucun compte réel, aucun argent réel.
 
+Site : https://archibald-07.github.io/fat-finger/
+
 ## Installation
 
 ```bash
@@ -81,6 +83,5 @@ En mode `observation`, un ordre dangereux est accepté mais un événement `woul
 
 - Bitcoin, un seul exchange, aucune IA, règles déterministes.
 - Le bot a accès aux clés testnet : la V2 devra les isoler.
-- Le site de présentation et le lien repo public arrivent après le tag final.
 
 Tag : `v1.0.0`.
