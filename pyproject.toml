@@ -9,5 +9,8 @@ test = ["pytest>=9", "fastapi>=0.165", "httpx>=0.29"]
 dashboard = ["fastapi>=0.165", "uvicorn>=0.55"]
 exchange = ["ccxt>=4"]
 
+[tool.setuptools.packages.find]
+include = ["fatfinger*"]
+
 [tool.pytest.ini_options]
 pythonpath = ["."]
