@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fat Finger V1 — le garde-fou avant chaque ordre</title>
+<meta name="description" content="Fat Finger V1 vérifie chaque ordre de trading contre 4 règles avant l'envoi. Testnet uniquement. Réduit le risque, ne garantit rien.">
+<style>
+  :root {
+    --bg: #0b0f0e;
+    --panel: #121816;
+    --line: #24302b;
+    --text: #e8efe9;
+    --muted: #9db0a6;
+    --accent: #6ee7a8;
+    --warn: #f4c96b;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font: 16px/1.6 system-ui, -apple-system, "Segoe UI", sans-serif;
+  }
+  .wrap { width: min(960px, calc(100% - 2.5rem)); margin: 0 auto; }
+  header { padding: 1.5rem 0; border-bottom: 1px solid var(--line); }
+  header .wrap { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+  .brand { font-family: var(--mono); font-weight: 700; letter-spacing: .04em; }
+  .tag {
+    font-family: var(--mono); font-size: .78rem; color: var(--accent);
+    border: 1px solid var(--line); border-radius: 999px; padding: .25rem .7rem;
+  }
+  main { padding: 4rem 0 3rem; }
+  .badge { display: inline-block; margin-bottom: 1.5rem; }
+  .badge img { display: block; height: 20px; }
+  h1 {
+    font-size: clamp(2rem, 6vw, 3.4rem);
+    line-height: 1.1; margin: 0 0 1rem; max-width: 18ch;
+    letter-spacing: -0.02em;
+  }
+  .lede { font-size: 1.15rem; color: var(--muted); max-width: 60ch; margin: 0 0 1.5rem; }
+  .warning {
+    border-left: 3px solid var(--warn);
+    background: var(--panel);
+    padding: .9rem 1.1rem; border-radius: 0 8px 8px 0;
+    color: var(--text); max-width: 65ch;
+  }
+  .warning strong { color: var(--warn); }
+  h2 { font-size: 1.05rem; text-transform: uppercase; letter-spacing: .12em; color: var(--muted); margin: 3.5rem 0 1.2rem; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 1rem; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 1.1rem; }
+  .card h3 { margin: 0 0 .4rem; font-size: 1rem; }
+  .card p { margin: 0; color: var(--muted); font-size: .95rem; }
+  table { width: 100%; border-collapse: collapse; font-size: .95rem; }
+  th, td { text-align: left; padding: .7rem .5rem; border-bottom: 1px solid var(--line); }
+  th { color: var(--muted); font-weight: 600; }
+  td code { font-family: var(--mono); font-size: .87rem; color: var(--accent); }
+  pre {
+    background: var(--panel); border: 1px solid var(--line); border-radius: 10px;
+    padding: 1rem 1.1rem; overflow-x: auto; margin: 0 0 1.2rem;
+  }
+  code { font-family: var(--mono); }
+  pre code { font-size: .9rem; color: var(--text); }
+  .actions { display: flex; flex-wrap: wrap; gap: .8rem; margin-top: .4rem; }
+  .btn {
+    display: inline-block; text-decoration: none; font-weight: 600;
+    padding: .65rem 1.05rem; border-radius: 8px; border: 1px solid var(--line);
+    color: var(--text);
+  }
+  .btn.primary { background: var(--accent); border-color: var(--accent); color: #07110c; }
+  .btn:hover { filter: brightness(1.08); }
+  .limits { color: var(--muted); max-width: 65ch; }
+  .limits li { margin-bottom: .35rem; }
+  footer { border-top: 1px solid var(--line); padding: 1.5rem 0 2.5rem; color: var(--muted); font-size: .88rem; }
+  footer a { color: var(--muted); }
+  a { color: var(--accent); }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <span class="brand">fat-finger</span>
+    <span class="tag">V1 · testnet</span>
+  </div>
+</header>
+
+<main class="wrap">
+  <a class="badge" href="https://github.com/archibald-07/fat-finger/actions/workflows/tests.yml" aria-label="Statut des tests">
+    <img src="https://github.com/archibald-07/fat-finger/actions/workflows/tests.yml/badge.svg" alt="Tests">
+  </a>
+
+  <h1>Le garde-fou avant chaque ordre.</h1>
+  <p class="lede">
+    Fat Finger vérifie chaque ordre contre quatre règles déterministes avant l'envoi.
+    S'il y a un doute, il bloque. Pas d'IA, pas de boîte noire : un journal local et une décision explicite.
+  </p>
+  <p class="warning">
+    <strong>La V1 réduit le risque, ne garantit rien.</strong>
+    Elle est réservée au <strong>testnet</strong> : aucun compte réel, aucun argent réel.
+  </p>
+
+  <h2>Ce que fait la V1</h2>
+  <div class="grid">
+    <div class="card">
+      <h3>Fail-closed</h3>
+      <p>Une base jamais vérifiée démarre bloquée. Le bouton d'arrêt d'urgence repasse en blocage, de façon persistante.</p>
+    </div>
+    <div class="card">
+      <h3>Quatre règles</h3>
+      <p>Taille maximale, limite de fréquence, boucles d'ordres identiques et perte journalière.</p>
+    </div>
+    <div class="card">
+      <h3>Dashboard local</h3>
+      <p>Une fenêtre sur ce que le garde-fou voit et décide, en temps réel, sur <code>127.0.0.1:8000</code>.</p>
+    </div>
+    <div class="card">
+      <h3>Journal sans clés</h3>
+      <p>Les clés d'exchange ne sont jamais écrites dans la base SQLite ni affichées dans le dashboard.</p>
+    </div>
+  </div>
+
+  <h2>Les quatre règles</h2>
+  <table>
+    <thead>
+      <tr><th>Règle</th><th>Ce qu'elle arrête</th><th>Défaut (swing)</th></tr>
+    </thead>
+    <tbody>
+      <tr><td><code>max_order_size</code></td><td>Un ordre trop gros</td><td>0,05 BTC</td></tr>
+      <tr><td><code>rate_limit</code></td><td>Une rafale d'ordres</td><td>10 ordres / 60 s</td></tr>
+      <tr><td><code>loop</code></td><td>Le même ordre répété</td><td>3 identiques / 300 s</td></tr>
+      <tr><td><code>daily_loss</code></td><td>Une journée qui dérape</td><td>2 % de perte</td></tr>
+    </tbody>
+  </table>
+
+  <h2>Installer</h2>
+  <pre><code>pip install git+https://github.com/archibald-07/fat-finger.git@v1.0.0</code></pre>
+  <div class="actions">
+    <a class="btn primary" href="https://github.com/archibald-07/fat-finger/tree/v1.0.0">Lire le code au tag v1.0.0</a>
+    <a class="btn" href="https://github.com/archibald-07/fat-finger">Voir le repo</a>
+  </div>
+
+  <h2>Ce qu'elle ne fait pas</h2>
+  <ul class="limits">
+    <li>Elle ne garantit aucun gain et ne remplace pas ton jugement.</li>
+    <li>Elle ne se connecte pas à un compte réel : l'adaptateur refuse tout compte réel.</li>
+    <li>Le bot a accès aux clés testnet ; l'isolation des clés est prévue en V2.</li>
+  </ul>
+</main>
+
+<footer>
+  <div class="wrap">
+    Fat Finger V1 · <a href="https://github.com/archibald-07/fat-finger">archibald-07/fat-finger</a> · testnet uniquement
+  </div>
+</footer>
+</body>
+</html>
